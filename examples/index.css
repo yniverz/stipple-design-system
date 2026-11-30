@@ -1,0 +1,3 @@
+/* landing page only */
+.landing { max-width: 400px; }
+.landing .hint { margin: 22px 0 0; text-align: center; font-size: 12px; color: var(--muted); }

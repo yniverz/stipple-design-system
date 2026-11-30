@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>App shell · Stipple example</title>
+<link rel="stylesheet" href="../src/stipple.css">
+<link rel="stylesheet" href="app-shell.css">
+<script src="../src/stipple-bg.js" defer></script>
+<script src="app-shell.js" defer></script>
+</head>
+<body>
+<canvas id="stipple-bg" aria-hidden="true"></canvas>
+
+<div class="app" data-bg>
+  <header class="topbar">
+    <div class="brand">Example app</div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="work" class="active" aria-selected="true">Work</button>
+      <button role="tab" data-view="chat" aria-selected="false">Chat</button>
+      <button role="tab" data-view="items" aria-selected="false">Items</button>
+      <button role="tab" data-view="empty" aria-selected="false">Empty</button>
+    </nav>
+    <div class="status">
+      <span class="pill ok">Connected · 2 workers</span>
+      <span class="row user"><span class="me">ada@example.com</span><span class="badge">admin</span></span>
+      <button class="ghost small" id="btn-toast">Show toast</button>
+    </div>
+  </header>
+
+  <!-- WORK: form panel + gallery of cards. The view and the gallery are bare background (data-bg); the cards are not. -->
+  <main class="view" id="view-work" data-bg>
+    <aside class="panel form-panel">
+      <div class="panel-head"><h3>New job</h3><span class="spacer"></span><span class="meta">v2 · 3 fields</span></div>
+      <div class="panel-body">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" placeholder="Give it a short name"></div>
+        <div class="field"><label for="f-kind">Kind</label>
+          <select id="f-kind"><option>Standard</option><option>Fast</option><option>Thorough</option></select></div>
+        <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" placeholder="Optional"></textarea></div>
+        <div class="note warn field">The worker pool is busy – your job will wait in the queue.</div>
+      </div>
+      <div class="panel-foot">
+        <button class="ghost" id="btn-dialog">Details</button>
+        <button class="primary" id="btn-run">Run</button>
+      </div>
+    </aside>
+    <section class="gallery-wrap" data-bg>
+      <div class="toolbar">
+        <label><input type="checkbox"> only mine</label>
+        <label><input type="checkbox"> starred</label>
+        <span class="spacer"></span>
+        <button class="small" disabled>Compare</button>
+        <button class="small danger">Delete</button>
+      </div>
+      <div class="grid" id="gallery" data-bg></div>
+    </section>
+  </main>
+
+  <!-- CHAT: list + conversation with the composer conventions -->
+  <main class="view" id="view-chat" data-bg hidden>
+    <aside class="panel chat-side">
+      <div class="panel-head"><button class="block">New chat</button></div>
+      <div class="chat-list">
+        <button class="chat-item active"><span class="t">Release notes draft</span><span class="meta">2 min ago</span></button>
+        <button class="chat-item"><span class="t">Pricing ideas</span><span class="meta">yesterday</span></button>
+      </div>
+    </aside>
+    <section class="panel chat-main dropzone" id="chat-main">
+      <div class="panel-head"><h3>Release notes draft</h3><span class="spacer"></span><span class="pill">model-a · loaded</span></div>
+      <div class="chat-log" id="chat-log">
+        <div class="msg user"><div class="bubble">Summarise this week's changes in three bullets.</div></div>
+        <div class="msg bot">
+          <details class="thinking"><summary><span>Thought for 4 s</span></summary><div class="think-text">Grouping the commits by area first…</div></details>
+          <div class="md"><ul><li>Faster sync on large folders</li><li>New export dialog</li><li>Fixed a crash on sleep</li></ul></div>
+          <div class="row"><span class="meta">model-a · 182 tokens</span>
+            <div class="msg-actions"><button class="ghost">Copy</button><button class="ghost">Retry</button><button class="ghost">Fork</button></div></div>
+        </div>
+      </div>
+      <div class="panel-foot compose-foot">
+        <div class="composer">
+          <textarea id="composer" rows="1" placeholder="Message…" aria-label="Message"></textarea>
+          <div class="composer-bar">
+            <button class="icon-btn" title="Attach" aria-label="Attach">+</button>
+            <span class="meta" id="tokens">182 tokens</span>
+            <span class="hint">Enter to send · Shift+Enter new line</span>
+            <span class="spacer"></span>
+            <button class="send-btn" id="send" aria-label="Send"><span class="i-send">↑</span><span class="i-stop">■</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="drop-overlay">Drop images to attach them</div>
+    </section>
+  </main>
+
+  <!-- ITEMS: table on a surface -->
+  <main class="view" id="view-items" data-bg hidden>
+    <section class="panel items-panel">
+      <div class="panel-head"><h3>Items</h3><span class="spacer"></span><div class="row"><button class="chip active">All</button><button class="chip">Active</button><button class="chip">Off</button></div></div>
+      <div class="panel-body">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Status</th><th>Updated</th><th>Runs</th></tr></thead>
+          <tbody>
+            <tr><td>Nightly export</td><td><span class="pill ok">Active</span></td><td class="num">2026-11-30 09:12</td><td class="num">1,204</td></tr>
+            <tr class="off"><td>Old importer</td><td><span class="pill">Off</span></td><td class="num">2026-10-02 17:40</td><td class="num">88</td></tr>
+            <tr><td>Thumbnailer</td><td><span class="pill bad">Failing</span></td><td class="num">2026-11-29 22:03</td><td class="num">5,310</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- EMPTY: quiet text directly on the background, unselectable -->
+  <main class="view" id="view-empty" data-bg hidden>
+    <p class="empty" data-bg>No runs yet. Fill in the form and press Run.</p>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <div class="dialog-head"><h2>Job details</h2><button class="ghost small" id="dlg-close">Close</button></div>
+  <div class="dialog-body">
+    <table class="kv">
+      <tr><td>id</td><td>job_8f2a</td></tr>
+      <tr><td>kind</td><td>Standard</td></tr>
+      <tr><td>created</td><td>2026-11-30 11:02</td></tr>
+    </table>
+  </div>
+</dialog>
+<div class="toasts" id="toasts"></div>
+</body>
+</html>
