@@ -1,0 +1,4 @@
+<!doctype html><html><head>
+<!-- Regression test for 1.0.1: the stylesheet is added 600 ms after the background starts, as on a cold cache in Safari. --><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../src/stipple-bg.js"></script><script src="late-css.js" defer></script></head>
+<body><canvas id="stipple-bg" aria-hidden="true"></canvas><main class="center" data-bg><div class="auth surface"><h1>Late stylesheet test</h1><p class="sub">The dots must look exactly like on the other pages: small and sharp, not large and blurry.</p></div></main></body></html>

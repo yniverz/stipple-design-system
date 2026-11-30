@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-11-30
+
+- **Fix: huge, blurry dots on first visit.** On a cold cache (after clearing website data), some browsers (notably Safari) run `stipple-bg.js` before `stipple.css` applies, when the canvas still has its default 300×150 size. The background was drawn at that size and stretched to full screen until a reload. The canvas now tracks its own CSS size with a `ResizeObserver` (plus `load`), re-reads the theme tokens on every resize, and skips the reset when the size hasn't changed, so stroke state survives spurious resize events.
+- Added `tests/late-css.html`, which reproduces the late-stylesheet case.
+
 ## 1.0.0 — 2026-11-30
 
 First standalone release. Extracted and generalised from two products:

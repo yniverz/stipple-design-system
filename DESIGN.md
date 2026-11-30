@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.0.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.0.1** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -98,6 +98,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - Idle frames are scheduled with a **timer**, so the browser can sleep between them. Returning activity wakes the loop **immediately**.
 - **Batched drawing:** dots are bucketed into 48 brightness levels, with one path and one fill per level. That's ~4,000 → ≤ 48 draw calls, and 2.6 ms → 0.85 ms per frame at 1600×1000.
 - Per-size data (the vignette) is computed once per resize. Canvas resolution is capped at **2×** device pixels.
+- **The canvas follows its own CSS size** (`ResizeObserver`, plus window `resize` and `load`), not only the window size. On a cold cache, some browsers (notably Safari) run the script before the stylesheet applies, while the canvas is still the default 300×150. Without this, that low-resolution bitmap gets stretched to full screen and the dots look huge and blurry until a reload. Theme tokens are re-read on every resize for the same reason. Regression test: `tests/late-css.html`.
 - **Glass costs:** every frosted surface re-blurs whatever is behind it each time the canvas changes. Fewer background frames therefore also means fewer blur passes, which is the biggest hidden cost of glass on an animated background. If a product is still too heavy, **reduce blur on large surfaces first** (smaller radius, or `--card-solid`).
 - **Measuring:** `Stipple.bench()` returns `{ msPerFrame, dots, canvas }` for the drawing alone, with no frame pacing. Reference: flowbench measured **0.85 ms per frame at 1600×1000** on a laptop with hardware acceleration. Without a GPU (headless CI browsers, software rendering), the same code measures about 2.5 ms, so compare against the reference on similar hardware, not across machines. A clear jump against an earlier measurement on the same machine is a regression.
 

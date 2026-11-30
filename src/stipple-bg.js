@@ -1,4 +1,4 @@
-/*! Stipple background v1.0.0 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
+/*! Stipple background v1.0.1 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
  *  Part of the Stipple design system. No dependencies, no inline script needed (CSP-safe: load as a file).
  *
  *  Usage:
@@ -112,10 +112,18 @@
     let hx = -9999, hy = -9999, phx = -9999, phy = -9999;        // the lagging "hand" that does the stroking
     let press = 0, down = false, alive = true;
 
+    let sizeKey = "";
     function resize() {
+      // Size from the canvas's own CSS box (real visible size, also with iOS toolbars). This can change after start-up:
+      // on a cold cache some browsers (notably Safari) run this script before stipple.css applies, when the canvas
+      // still has the default 300×150 size – hence the ResizeObserver below, not just the window resize event.
+      readTheme();                                    // a late stylesheet also means the theme tokens were missing
       const dpr = Math.min(devicePixelRatio || 1, C.maxDpr);
-      W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;   // real visible size (iOS toolbars)
-      cv.width = W * dpr; cv.height = H * dpr;
+      const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
+      const key = w + "x" + h + "@" + dpr;
+      if (key === sizeKey) { if (reduce) draw(performance.now(), 1, 0, 0); return; }   // same size: keep stroke state
+      sizeKey = key; W = w; H = h;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cols = Math.ceil(W / C.gap) + 1; rows = Math.ceil(H / C.gap) + 1;
       const n = cols * rows;
@@ -234,6 +242,10 @@
 
     listen(window, "resize", resize);
     if (window.visualViewport) listen(visualViewport, "resize", resize);
+    listen(window, "load", resize);                   // all stylesheets are in by now
+    // redraw whenever the canvas's CSS size changes for any reason (late CSS, fonts, layout)
+    let ro = null;
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => resize()); ro.observe(cv); }
     // Mouse: hover = dim spotlight, held = bright + strokes. Touch/pen: touching = held, lifting ends it.
     listen(window, "pointermove", e => {
       if (down || isBg(e.target)) { if (mx < -999) wake(); mx = e.clientX; my = e.clientY; }
@@ -282,6 +294,7 @@
       cancelAnimationFrame(raf); clearTimeout(idleTimer);
       on.forEach(([t, type, fn, opts]) => t.removeEventListener(type, fn, opts));
       mq.removeEventListener("change", onTheme);
+      if (ro) ro.disconnect();
       ctx.clearRect(0, 0, cv.width, cv.height);
       if (instance === api) instance = null;
     }
