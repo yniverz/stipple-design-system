@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.0.1** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.1.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -71,7 +71,7 @@ Stipple is a design system for tools and web apps: dashboards, admin UIs, genera
 - **Dots never leave the grid.** Only brightness and size change.
 - **Spotlight:** a 150 px radius. Hovering gives a dim glow (+0.30). **Pressing** brightens it (+0.75), easing in and out.
 - **Stroking:** press-and-drag "strokes" the noise like fur. An invisible hand trails the pointer, so the effect arrives a beat late, carries on with momentum, and settles over about 3.5 s. **Hovering alone never disturbs the noise.**
-- **Ripples:** clicking a control sends a soft ring outward from its centre. Ripples never block or delay the click.
+- **Ripples:** clicking a control sends a faint, wide, slow bloom outward from its centre: a 90 px soft ring with cosine falloff, about +0.2 brightness, travelling about 270 px/s and gone after about 0.8 s. It's meant to be *barely* noticed, mostly as a glow peeking out around the surface the control sits on. Ripples never block or delay the click.
 - `--dot-rgb`, `--dot-gain` and `--dot-base` set colour and brightness per theme.
 - All tuning values live in `Stipple.defaults` (see `src/stipple-bg.js`). **Don't change them per product.** If a product genuinely needs it, pass overrides to `Stipple.init` and write down why.
 
@@ -200,7 +200,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - [ ] Surfaces float with 16 px gaps (12 px on mobile). There's no horizontal scrolling at any width.
 - [ ] Hover gives a dim spotlight. Press brightens it. Press-and-drag strokes with lag and momentum. Hover never moves the noise.
 - [ ] Inside panels, cards, dialogs and inputs, the dots never react. Dragging on the background selects no text.
-- [ ] Clicks ripple without delaying navigation or submission.
+- [ ] Clicks give only a faint ripple, and never delay navigation or submission.
 - [ ] Idle: about 12 fps. Unfocused: about 4 fps. Hidden: 0. Active: ≤ 30 fps. `Stipple.bench()` is in line with the reference in §8 (about 1 ms at 1600×1000 on a laptop with a GPU).
 - [ ] Reduced motion: completely static.
 - [ ] Every wait shows live progress or a timer. Uploads appear immediately.

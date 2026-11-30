@@ -1,4 +1,4 @@
-/*! Stipple background v1.0.1 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
+/*! Stipple background v1.1.0 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
  *  Part of the Stipple design system. No dependencies, no inline script needed (CSP-safe: load as a file).
  *
  *  Usage:
@@ -47,10 +47,14 @@
     noiseThreshold: 0.1, // only the brightest part of the noise lights dots (−1…1)
     noiseAlpha: 0.42,
     noiseGrow: 0.55,
-    // ripples
+    // ripples: a faint, wide, slow bloom from clicked controls – meant to be barely noticed
     rippleSelector: 'button, a[href], [role="button"], [data-ripple]',
-    rippleSpeed: 9,      // px per frame
-    rippleLife: 0.012,   // life lost per frame
+    rippleSpeed: 4.5,    // px per frame at 60 fps (≈ 270 px/s; was 9)
+    rippleLife: 0.02,    // life lost per frame – gone after ≈ 0.8 s (was 0.012 ≈ 1.4 s)
+    rippleWidth: 90,     // width of the soft ring in px (was 26)
+    rippleAlpha: 0.2,    // brightness added at the ring's centre line (was 0.55)
+    rippleGrow: 0.3,     // dot growth at the ring's centre line (was 0.8)
+    ripplePush: 0.06,    // outward nudge given to the noise (was 0.25)
     // performance
     maxFps: 30,          // hard cap while active, also on 120 Hz displays
     idleFps: 12,         // only the slow drift is running
@@ -163,9 +167,11 @@
             // ripples: brighten the ring, push the noise outward softly
             for (const rp of ripples) {
               const rx = x - rp.x, ry = y - rp.y, rd = Math.hypot(rx, ry), ring = Math.abs(rd - rp.r);
-              if (ring < 26) {
-                const k = (1 - ring / 26) * rp.life; a += 0.55 * k; r += 0.8 * k;
-                if (rd > 0.01) { flowX[idx] += rx / rd * 0.25 * k; flowY[idx] += ry / rd * 0.25 * k; }
+              if (ring < C.rippleWidth) {
+                // cosine falloff across the ring: no hard edges
+                const k = (0.5 + 0.5 * Math.cos(Math.PI * ring / C.rippleWidth)) * rp.life;
+                a += C.rippleAlpha * k; r += C.rippleGrow * k;
+                if (rd > 0.01) { flowX[idx] += rx / rd * C.ripplePush * k; flowY[idx] += ry / rd * C.ripplePush * k; }
               }
             }
             // momentum carries on after the stroke, then everything settles back

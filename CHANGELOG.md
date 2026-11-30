@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — 2026-11-30
+
+- **Click ripples are now far subtler.** They were a bright, thin ring running across the screen; now they're a faint, wide bloom.
+  - Half the speed: 4.5 px per frame instead of 9.
+  - Fade 1.7× faster: gone after about 0.8 s instead of 1.4 s.
+  - About 3.5× wider: 90 px instead of 26.
+  - About a third of the brightness: +0.2 instead of +0.55.
+  - A much smaller push on the noise.
+- The ring uses a cosine falloff instead of a linear edge, so it has no visible boundary.
+- New options for `Stipple.init`: `rippleWidth`, `rippleAlpha`, `rippleGrow`, `ripplePush`. Before, these values were fixed in the code.
+- Measured on the sign-in example: the peak brightness change just outside the card dropped from about 92 to about 32 (of 255), visible for roughly 0.3 s.
+
 ## 1.0.1 — 2026-11-30
 
 - **Fix: huge, blurry dots on first visit.** On a cold cache (after clearing website data), some browsers (notably Safari) run `stipple-bg.js` before `stipple.css` applies, when the canvas still has its default 300×150 size. The background was drawn at that size and stretched to full screen until a reload. The canvas now tracks its own CSS size with a `ResizeObserver` (plus `load`), re-reads the theme tokens on every resize, and skips the reset when the size hasn't changed, so stroke state survives spurious resize events.
