@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-12-05
+
+- **Fix: toasts appeared below the app instead of floating bottom right.** The base rule that lifts every body child above the background canvas, `body > :not(canvas#stipple-bg)`, weighed (1,0,2) because `:not()` takes the specificity of its argument (an id). It overrode `.toasts { position: fixed }` whenever the toast container was a direct child of `<body>`, as in `examples/app-shell.html`, so toasts rendered in normal flow after the app (off screen when the app is 100 % high). The rule is now `:where(body > :not(canvas#stipple-bg))`, specificity zero: unchanged for everything that doesn't position itself, and any class can now set `position`/`z-index` on a body child.
+- Products that worked around this (e.g. `body > #toasts.toasts { position: fixed }`) can drop the workaround after updating. Check product CSS that sets `position` or `z-index` on a direct child of `<body>`: those rules were silently overridden before and now take effect.
+- `stipple-bg.js` is unchanged apart from its version header.
+
 ## 1.1.0 — 2026-11-30
 
 - **Click ripples are now far subtler.** They were a bright, thin ring running across the screen; now they're a faint, wide bloom.

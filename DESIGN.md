@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.1.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.1.1** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -61,6 +61,7 @@ Stipple is a design system for tools and web apps: dashboards, admin UIs, genera
 
 - Everything sits on **frosted surfaces floating on the dot grid**: `background: var(--card)`, `backdrop-filter: blur(14px) saturate(120%)`, a 1 px `--line` border and a soft deep shadow. This applies to the top bar, panels, cards, toolbars, dialogs and toasts.
 - Surfaces don't touch the window edges or each other. **There's a 16 px gap everywhere** (12 px on mobile), so the grid shows between them. The gaps are bare background (§7).
+- **Stacking:** the canvas is `position: fixed; z-index: 0`, and every other direct child of `<body>` gets `position: relative; z-index: 1` so it sits above it. That base rule is wrapped in `:where()` and has **zero specificity** on purpose: components that are body children and position themselves (toasts are `position: fixed`, bottom right, `z-index: 50`) must win with a plain class. Before 1.1.1 the id inside `:not(canvas#stipple-bg)` gave the rule a weight of (1,0,2), which beat `.toasts` and dropped the toasts into normal flow below the app (off screen when the app is 100 % high). Never raise this rule's specificity again.
 - Content inside a surface uses `--fill` wells and `--line` dividers. Never nest frosted surfaces inside frosted surfaces.
 - **Selected** items get a full-contrast outline (`--text` border plus a 1 px ring). **Deactivated** items are dimmed to 55 % opacity, or 85 % on hover or focus.
 
