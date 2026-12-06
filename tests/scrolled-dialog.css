@@ -1,0 +1,3 @@
+.long { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 520px; margin: 0 auto; }
+.long .surface { border-radius: var(--r-card); padding: 18px; display: flex; align-items: center; gap: 12px; }
+.long .surface p { flex: 1; }

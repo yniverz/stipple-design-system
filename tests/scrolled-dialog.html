@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head>
+<!-- Regression test for 1.1.2: a modal <dialog> opened while the page is scrolled down must appear centred in the
+     viewport, not at the top of the document behind the scrim. Scroll down, press "Open dialog" on a lower card. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light"><title>Scrolled dialog test</title>
+<link rel="stylesheet" href="../src/stipple.css"><link rel="stylesheet" href="scrolled-dialog.css">
+<script src="../src/stipple-bg.js" defer></script><script src="scrolled-dialog.js" defer></script></head>
+<body><canvas id="stipple-bg" aria-hidden="true"></canvas>
+<main class="long" data-bg id="cards"></main>
+<dialog id="dlg">
+  <div class="dialog-head"><h2>Scrolled dialog</h2><button class="ghost small" id="dlg-close">Close</button></div>
+  <div class="dialog-body"><p>This dialog must sit in the middle of the visible screen, wherever the page is scrolled.</p></div>
+</dialog>
+</body></html>

@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.1.1** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.1.2** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -61,7 +61,7 @@ Stipple is a design system for tools and web apps: dashboards, admin UIs, genera
 
 - Everything sits on **frosted surfaces floating on the dot grid**: `background: var(--card)`, `backdrop-filter: blur(14px) saturate(120%)`, a 1 px `--line` border and a soft deep shadow. This applies to the top bar, panels, cards, toolbars, dialogs and toasts.
 - Surfaces don't touch the window edges or each other. **There's a 16 px gap everywhere** (12 px on mobile), so the grid shows between them. The gaps are bare background (§7).
-- **Stacking:** the canvas is `position: fixed; z-index: 0`, and every other direct child of `<body>` gets `position: relative; z-index: 1` so it sits above it. That base rule is wrapped in `:where()` and has **zero specificity** on purpose: components that are body children and position themselves (toasts are `position: fixed`, bottom right, `z-index: 50`) must win with a plain class. Before 1.1.1 the id inside `:not(canvas#stipple-bg)` gave the rule a weight of (1,0,2), which beat `.toasts` and dropped the toasts into normal flow below the app (off screen when the app is 100 % high). Never raise this rule's specificity again.
+- **Stacking:** the canvas is `position: fixed; z-index: 0`, and every other direct child of `<body>` gets `position: relative; z-index: 1` so it sits above it. That base rule is wrapped in `:where()` and has **zero specificity** on purpose: components that are body children and position themselves (toasts are `position: fixed`, bottom right, `z-index: 50`) must win with a plain class. Before 1.1.1 the id inside `:not(canvas#stipple-bg)` gave the rule a weight of (1,0,2), which beat `.toasts` and dropped the toasts into normal flow below the app (off screen when the app is 100 % high). Never raise this rule's specificity again. **`<dialog>` is excluded** (`:not(dialog)`, since 1.1.2): a modal dialog lives in the browser's top layer and depends on the browser's own `position: fixed`, which any author rule overrides. With `position: relative` the open dialog was placed absolutely at the top of the document, so on a scrolled page (a long form on a phone) it opened out of view behind the scrim, or `showModal()` jumped the page back to the top to focus it. Don't give dialogs a `position` of their own.
 - Content inside a surface uses `--fill` wells and `--line` dividers. Never nest frosted surfaces inside frosted surfaces.
 - **Selected** items get a full-contrast outline (`--text` border plus a 1 px ring). **Deactivated** items are dimmed to 55 % opacity, or 85 % on hover or focus.
 
@@ -135,7 +135,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 | **Divider** | hairline, optionally with a tiny uppercase label ("or") |
 | **Cards** | radius 14, `--shadow-sm`. Optional top-left checkbox, half-visible until hover or checked. Meta row underneath (title, mono time, star) |
 | **Tables** | mono uppercase 11 px headers in `--faint`, hairline rows, numbers in mono |
-| **Dialogs** | native `<dialog>`, radius 18, blurred scrim (6 px), **sticky frosted header with a Close button** |
+| **Dialogs** | native `<dialog>` opened with `showModal()`, radius 18, blurred scrim (6 px), **sticky frosted header with a Close button**. Always centred in the visible viewport, wherever the page is scrolled; at most 94 % of the visible height (`dvh`), the body scrolls inside |
 | **Toasts** | bottom right, frosted. **Auto-hide after 3.5 s (errors after 9 s)** |
 
 ## 11. Feedback and progress
@@ -202,6 +202,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - [ ] Hover gives a dim spotlight. Press brightens it. Press-and-drag strokes with lag and momentum. Hover never moves the noise.
 - [ ] Inside panels, cards, dialogs and inputs, the dots never react. Dragging on the background selects no text.
 - [ ] Clicks give only a faint ripple, and never delay navigation or submission.
+- [ ] Dialogs open centred in the visible screen on a scrolled page, at desktop and phone width, and the page doesn't jump (`tests/scrolled-dialog.html`).
 - [ ] Idle: about 12 fps. Unfocused: about 4 fps. Hidden: 0. Active: ≤ 30 fps. `Stipple.bench()` is in line with the reference in §8 (about 1 ms at 1600×1000 on a laptop with a GPU).
 - [ ] Reduced motion: completely static.
 - [ ] Every wait shows live progress or a timer. Uploads appear immediately.

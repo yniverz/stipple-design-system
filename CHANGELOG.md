@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2 — 2026-12-06
+
+- **Fix: modal dialogs opened at the top of the document on a scrolled page.** The zero-specificity base rule that lifts every body child above the background canvas also matched a `<dialog>` placed directly under `<body>` and gave it `position: relative`. A modal dialog (`showModal()`, top layer) needs the browser's own `position: fixed`, and any author rule overrides that; with `relative` it was placed absolutely at the top of the document. On a long, scrolled page (for example a long form on a phone) the dialog opened out of view behind the blurred scrim, or the browser scrolled the page back to the top to focus it. The rule is now `:where(body > :not(canvas#stipple-bg):not(dialog))`, still specificity zero.
+- Dialogs and their bodies also cap their height at 94 % of the *visible* viewport (`min(94vh, 94dvh)`, with a `94vh` fallback), so on phones with browser bars the bottom of a tall dialog is no longer cut off.
+- Added `tests/scrolled-dialog.html`: scroll down, open the dialog, it must sit in the middle of the screen.
+- Products that worked around this (e.g. `dialog[open] { position: fixed; inset: 0; margin: auto; height: fit-content; }`) can drop the workaround after updating. Non-modal dialogs (`show()`) directly under `<body>` now get the browser default (`position: absolute`, overlaying the page at their place in the flow) instead of `relative`.
+- `stipple-bg.js` is unchanged apart from its version header.
+
 ## 1.1.1 — 2026-12-05
 
 - **Fix: toasts appeared below the app instead of floating bottom right.** The base rule that lifts every body child above the background canvas, `body > :not(canvas#stipple-bg)`, weighed (1,0,2) because `:not()` takes the specificity of its argument (an id). It overrode `.toasts { position: fixed }` whenever the toast container was a direct child of `<body>`, as in `examples/app-shell.html`, so toasts rendered in normal flow after the app (off screen when the app is 100 % high). The rule is now `:where(body > :not(canvas#stipple-bg))`, specificity zero: unchanged for everything that doesn't position itself, and any class can now set `position`/`z-index` on a body child.
