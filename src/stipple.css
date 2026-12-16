@@ -1,4 +1,4 @@
-/*! Stipple v1.1.2 — very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+/*! Stipple v1.2.0 — very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
  *  Values mirror tokens/*.tokens.json. Spec: DESIGN.md. Background behaviour: stipple-bg.js.
  *  Class names are plain and semantic on purpose; products add their own classes next to these, they don't restyle them.
  */
@@ -145,6 +145,15 @@ button:disabled { opacity: .4; cursor: default; }
 .connector .ic { width: 18px; height: 18px; flex: none; background-position: center; background-size: contain; background-repeat: no-repeat; }
 .connector::after { content: "→"; margin-left: auto; color: var(--faint); transition: transform var(--t), color var(--t); }
 .connector:hover::after { transform: translateX(2px); color: var(--muted); }
+/* sent, waiting for the answer: a spinner replaces the label and the button stays full strength (DESIGN.md §11, "Send once").
+   Set aria-busy="true" on the button that was used, and disable it and the other actions of its form/panel. */
+button[aria-busy="true"], .btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; transition: none; }
+button[aria-busy="true"] > *, .btn[aria-busy="true"] > * { visibility: hidden; }
+button[aria-busy="true"]::after, .btn[aria-busy="true"]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px;
+  border-radius: 50%; border: 2px solid var(--muted); border-left-color: transparent; transform: none; animation: spin .7s linear infinite; }
+.primary[aria-busy="true"]::after { border-color: var(--primary-text); border-left-color: transparent; }
+button[aria-busy="true"]:disabled { opacity: 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- 6. Inputs ---------- */
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea {
@@ -309,5 +318,7 @@ dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(6px);
 }
 @media (prefers-reduced-motion: reduce) {
   .pill.ok::before, .pulsing, .thinking.active summary { animation: none; }
+  button[aria-busy="true"]::after, .btn[aria-busy="true"]::after { animation: none; border-left-color: var(--muted); opacity: .6; }
+  .primary[aria-busy="true"]::after { border-left-color: var(--primary-text); }
   .bar > i, .uploading .up-bar > i { transition: none; }
 }

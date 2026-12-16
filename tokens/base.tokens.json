@@ -220,6 +220,22 @@
       },
       "$description": "Status dot pulse"
     },
+    "spin": {
+      "$type": "duration",
+      "$value": {
+        "value": 700,
+        "unit": "ms"
+      },
+      "$description": "One turn of the busy spinner on a button that was sent (16 px ring, 2 px)"
+    },
+    "busy-release": {
+      "$type": "duration",
+      "$value": {
+        "value": 15000,
+        "unit": "ms"
+      },
+      "$description": "A sent form with no answer in this time gets its buttons back"
+    },
     "toast": {
       "$type": "duration",
       "$value": {

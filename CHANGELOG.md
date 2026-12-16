@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — 2026-12-16
+
+- **New rule: send once** (`DESIGN.md` §11). A form or an action that writes is sent once; a second click, tap or Enter is dropped until the answer arrives. Found on a sign-in page built on Stipple: a double tap on "Verify" posted the same one-time code twice, the second post failed and the sign-in had to start over.
+- **New: busy button.** `aria-busy="true"` on a button (or `.btn`) replaces its label with a 16 px spinner and keeps it at full strength while disabled. Reduced motion: a still ring. Motion tokens `spin` (700 ms) and `busy-release` (15 s).
+- `examples/sign-in.html` gains a two-factor screen, and `examples/sign-in.js` has the reference implementation `sendOnce()` for server-rendered forms (drops repeats, disables after the submit event so the form data stays complete, releases after 15 s or on a back/forward-cache restore).
+- Checklist (§16) and `AGENTS.md` list the rule. Products that already disable their buttons can switch their own busy class to `aria-busy="true"` (for example wohin's `.is-busy`).
+- `stipple-bg.js` is unchanged apart from its version header.
+
 ## 1.1.2 — 2026-12-06
 
 - **Fix: modal dialogs opened at the top of the document on a scrolled page.** The zero-specificity base rule that lifts every body child above the background canvas also matched a `<dialog>` placed directly under `<body>` and gave it `position: relative`. A modal dialog (`showModal()`, top layer) needs the browser's own `position: fixed`, and any author rule overrides that; with `relative` it was placed absolutely at the top of the document. On a long, scrolled page (for example a long form on a phone) the dialog opened out of view behind the blurred scrim, or the browser scrolled the page back to the top to focus it. The rule is now `:where(body > :not(canvas#stipple-bg):not(dialog))`, still specificity zero.

@@ -41,6 +41,18 @@
       <a href="#methods" class="back" data-go="methods">← Choose another method</a>
     </section>
 
+    <section id="totp" hidden>
+      <h1>Two-factor authentication</h1>
+      <p class="sub">Enter the code from your authenticator app</p>
+      <!-- example only: this form is not sent anywhere; any code is "invalid" -->
+      <form id="totp-form" novalidate>
+        <div class="note err" id="totp-err" hidden>Invalid code. Please try again.</div>
+        <div class="field"><label for="code">One-time code</label><input id="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off"></div>
+        <button class="primary block" type="submit">Verify</button>
+      </form>
+      <a href="#methods" class="back" data-go="methods">← Choose another method</a>
+    </section>
+
   </div>
 </main>
 </body>

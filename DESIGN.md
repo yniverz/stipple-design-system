@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.1.2** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.2.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -125,6 +125,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 | **Danger** | `--err-strong` text, red tint on hover. Never solid red |
 | **Small** | 13 px, radius 8 |
 | **Icon / round** | 32–34 px circles (attach, send) |
+| **Busy** | the button that was sent shows a 16 px spinner instead of its label (`aria-busy="true"`), at full strength; the other actions of its form or panel are disabled. See §11 "Send once" |
 | **Connector** | full-width list action: icon left, `→` right (sign-in providers, menus) |
 | **Inputs** | `--fill`, hairline border. Focus brightens the border plus a 3 px `--focus-ring`. Custom select chevron. Labels 12 px `--muted` above |
 | **Focus** | `:focus-visible` gets a 2 px `--focus` outline, offset 2. Never remove it |
@@ -145,6 +146,13 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - **Waiting is labelled with a live timer**, for example "Waiting for model … 8 s", plus a hint when something is loading.
 - **Uploads show up immediately**, everywhere: a dimmed local preview with a percentage label and a 3 px bar, then "processing…", then the real item.
 - **Drag and drop:** whole areas accept files and show a dashed overlay ("Drop images to attach them"). A file dropped anywhere else **never makes the browser navigate away**.
+- **Send once.** A form or an action that writes is sent once: the first click, tap or Enter wins, every later one is dropped until the answer arrives. The button used shows the busy spinner, the other actions of its form or panel are disabled. *Why:* a double tap on "Verify" posted the same one-time code twice; the second post failed and the whole sign-in had to start over. The same goes for anything that isn't safe to repeat: create, pay, send, approve.
+  - Block the repeat with a flag set on the first `submit`, not only by disabling the button: Enter in a field submits even when the button is disabled.
+  - Disable the controls **after** the submit event (`setTimeout(…, 0)`), or the browser leaves them and the submitter's value out of the form data.
+  - With no answer after **15 s**, give the buttons back (the request may have died). A page restored from the back/forward cache (`pageshow` with `persisted`) starts fresh.
+  - When the answer is an error on the same page, the buttons come back at once, with the error next to them.
+  - Steppers and toggles that change one value in place (+/−) are exempt: they may be tapped quickly.
+  - Reference implementation for server-rendered forms: `examples/sign-in.js` (`sendOnce`).
 - **Live labels change at most once per second.** Safari drops clicks on text that's replaced while you press.
 - **Streaming text is appended, never rewritten**, so scrolling and selecting inside it keeps working.
 
@@ -206,5 +214,6 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - [ ] Idle: about 12 fps. Unfocused: about 4 fps. Hidden: 0. Active: ≤ 30 fps. `Stipple.bench()` is in line with the reference in §8 (about 1 ms at 1600×1000 on a laptop with a GPU).
 - [ ] Reduced motion: completely static.
 - [ ] Every wait shows live progress or a timer. Uploads appear immediately.
+- [ ] Double-clicking a submit button, or pressing Enter twice, sends once. The button shows the busy spinner until the answer.
 - [ ] No `innerHTML` with user or model text, no inline scripts or styles, and the strict CSP works.
 - [ ] Keyboard: visible focus everywhere, Enter/Escape behave natively.

@@ -31,6 +31,7 @@ This repository is a **design system**, not an app. When a project says it uses 
 - Background: don't change the tuning values, the frame caps, or the `data-bg` rule. Don't start other `requestAnimationFrame` loops that run while idle.
 - Text from users or models: `textContent` only, never `innerHTML`. No inline scripts or `style=""` attributes (strict CSP must work).
 - Every wait shows live progress or a timer. Progress bars only grow. Uploads appear immediately as dimmed previews.
+- Forms and actions that write are sent once: a second click or Enter is dropped, the used button shows `aria-busy` (`DESIGN.md` §11, "Send once").
 - `--faint` text is below WCAG AA. Never use it for anything the user must read to act (see `DESIGN.md` §13).
 
 ## Verifying your work
