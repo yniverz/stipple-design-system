@@ -1,6 +1,6 @@
 # Stipple — design specification
 
-**Version 1.2.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
+**Version 1.3.0** · very dark, quiet, technical, "Apple-clean". Frosted surfaces float on a living dot grid.
 
 Stipple is a design system for tools and web apps: dashboards, admin UIs, generators, chat assistants, and sign-in pages. This document is the source of truth for *rules and intent*. The files in `src/` are the source of truth for *exact values and behaviour*. If the two disagree, the code wins and this document gets fixed.
 
@@ -82,7 +82,10 @@ Stipple is a design system for tools and web apps: dashboards, admin UIs, genera
 2. Working inside panels, cards, dialogs or inputs never strokes the dots. Moving onto a surface fades the spotlight out.
 3. **Pressing on bare background never selects text** (the browser's default is prevented). It still removes focus from a field, just as a normal click would, and clears an existing selection.
 4. Hint and empty-state texts on the background are `user-select: none` (`.empty`, `.bg-text`).
-5. **Touch:** touching counts as pressing, and lifting the finger ends it. Each new touch starts where the finger lands. The canvas has `touch-action: none`, so dragging on the background never scrolls; dragging on surfaces scrolls normally.
+5. **Touch and pen: scroll first, hold to stroke.** A finger drag on the background **scrolls the page**, as on any other page. Only a finger that **rests on bare background for 300 ms** (`touchHold`, moving less than 10 px, `touchSlop`) becomes a press: the spotlight brightens, dragging strokes the dots, and the page doesn't scroll until the finger lifts. A quick tap does nothing; there's no hover on touch. Each new touch starts where the finger lands. The canvas has `touch-action: manipulation`.
+   *Why:* until 1.2 the canvas had `touch-action: none` and every touch was a press. That was fine on desktop tools, but on a phone the thumb often lands in the 12 px gaps or the empty space under a short list, and then the page wouldn't scroll. Found while designing flat-tally, the first phone-first product. Stroking is a delight, scrolling is the job, so scrolling wins and stroking moves behind a short hold.
+   - The hold is cancelled by moving more than `touchSlop`, by lifting, by a second finger, or when the browser takes the touch over for scrolling (`pointercancel`).
+   - While a touch press lasts, a non-passive `touchmove` listener prevents scrolling, and the Android long-press context menu is suppressed.
 6. **`prefers-reduced-motion`:** one static frame. No drift, stroking, spotlight, ripples or pulsing dots.
 
 ## 8. Background: performance budget
@@ -208,6 +211,7 @@ These rules are **mandatory**. An early version kept Safari's graphics process a
 - [ ] Dark default, live switch to light with the system. Dots are visible in both.
 - [ ] Surfaces float with 16 px gaps (12 px on mobile). There's no horizontal scrolling at any width.
 - [ ] Hover gives a dim spotlight. Press brightens it. Press-and-drag strokes with lag and momentum. Hover never moves the noise.
+- [ ] On a phone (or touch emulation): dragging on the background, including the gaps between surfaces, scrolls the page. Press-and-hold, then drag, strokes and doesn't scroll. A tap does nothing (`tests/touch-scroll.html`).
 - [ ] Inside panels, cards, dialogs and inputs, the dots never react. Dragging on the background selects no text.
 - [ ] Clicks give only a faint ripple, and never delay navigation or submission.
 - [ ] Dialogs open centred in the visible screen on a scrolled page, at desktop and phone width, and the page doesn't jump (`tests/scrolled-dialog.html`).

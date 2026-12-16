@@ -307,6 +307,22 @@
         "unit": "px"
       }
     },
+    "touch-hold": {
+      "$type": "duration",
+      "$value": {
+        "value": 300,
+        "unit": "ms"
+      },
+      "$description": "How long a finger rests on bare background before it strokes the dots; a drag before that scrolls"
+    },
+    "touch-slop": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "How far a finger may drift during the touch hold; further is a scroll"
+    },
     "noise-scale": {
       "$type": "number",
       "$value": 0.0014

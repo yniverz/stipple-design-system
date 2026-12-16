@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-16
+
+- **Touch and pen: scroll first, hold to stroke** (`DESIGN.md` §7.5). A finger drag on the background now scrolls the page. Only a finger resting on bare background for 300 ms becomes a press that strokes the dots (and then blocks scrolling until it lifts). Until 1.2 every touch on the background was a press and the canvas had `touch-action: none`, so on a phone a thumb landing in the gaps between surfaces, or under a short list, couldn't scroll the page. Found while designing flat-tally, the first phone-first product.
+- New tuning values `touchHold` (300 ms) and `touchSlop` (10 px) in `Stipple.defaults`, and `background.touch-hold` / `background.touch-slop` in `tokens/base.tokens.json`.
+- The canvas is now `touch-action: manipulation` instead of `none`.
+- A quick tap on the background no longer flashes the bright spotlight on touch devices. Mouse behaviour is unchanged.
+- Added `tests/touch-scroll.html`.
+- `stipple.css` changes only in the canvas's `touch-action` and its version header. Products update by re-vendoring both `src/` files; nothing in product code needs to change.
+
 ## 1.2.0 — 2026-12-16
 
 - **New rule: send once** (`DESIGN.md` §11). A form or an action that writes is sent once; a second click, tap or Enter is dropped until the answer arrives. Found on a sign-in page built on Stipple: a double tap on "Verify" posted the same one-time code twice, the second post failed and the sign-in had to start over.

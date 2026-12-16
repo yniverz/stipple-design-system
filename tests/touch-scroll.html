@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head>
+<!-- Regression test for 1.3.0, on a phone or with touch emulation:
+     1. drag up and down on the background, also in the gaps between the cards: the page scrolls
+     2. rest a finger on the background for a moment, then drag: the dots are stroked and the page doesn't scroll
+     3. a quick tap on the background: nothing happens
+     4. drag on a card: the page scrolls, the dots never react -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light"><title>Touch scroll test</title>
+<link rel="stylesheet" href="../src/stipple.css"><link rel="stylesheet" href="touch-scroll.css">
+<script src="../src/stipple-bg.js" defer></script><script src="touch-scroll.js" defer></script></head>
+<body><canvas id="stipple-bg" aria-hidden="true"></canvas>
+<main class="stack" data-bg id="cards"></main>
+</body></html>

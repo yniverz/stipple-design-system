@@ -1,4 +1,4 @@
-/*! Stipple background v1.2.0 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
+/*! Stipple background v1.3.0 — dot grid with drifting noise, cursor spotlight, stroking and ripples.
  *  Part of the Stipple design system. No dependencies, no inline script needed (CSP-safe: load as a file).
  *
  *  Usage:
@@ -10,6 +10,7 @@
  *  Rules this file implements (see DESIGN.md §6–§8):
  *   - dots never leave the grid; only brightness and size change
  *   - hover = dim spotlight; press = bright spotlight; press-and-drag strokes the noise (lag + momentum)
+ *   - touch/pen: a drag scrolls the page; press-and-hold (touchHold ms) on bare background, then drag, strokes
  *   - only bare background reacts (the canvas, or an element that itself has data-bg — not its children)
  *   - colours come from CSS custom properties --dot-rgb / --dot-gain / --dot-base and follow the system theme
  *   - frame pacing: ≤30 fps active, ~12 fps idle, ~4 fps unfocused, 0 when hidden; batched drawing
@@ -37,6 +38,9 @@
     stir: 0.22,          // push per stroke
     flow: 0.94,          // momentum after a stroke (higher = keeps gliding)
     stirMax: 260,        // cap on the smear (px)
+    // touch and pen: a drag scrolls the page; only press-and-hold on bare background strokes
+    touchHold: 300,      // ms a finger must rest before it strokes the dots
+    touchSlop: 10,       // px a finger may drift during the hold; more is a scroll
     heat: 0.09,          // how much stroking coaxes patches to appear
     heatIn: 0.035,       // how slowly that glow fades in
     relax: 0.99,         // settle back to normal per frame (higher = lingers)
@@ -252,17 +256,41 @@
     // redraw whenever the canvas's CSS size changes for any reason (late CSS, fonts, layout)
     let ro = null;
     if (window.ResizeObserver) { ro = new ResizeObserver(() => resize()); ro.observe(cv); }
-    // Mouse: hover = dim spotlight, held = bright + strokes. Touch/pen: touching = held, lifting ends it.
+    // Mouse: hover = dim spotlight, held = bright + strokes.
+    // Touch/pen: a drag scrolls as on any page. Only a finger resting on bare background for touchHold ms becomes a
+    // press: from then on it strokes, and the page doesn't scroll until it lifts. A quick tap does nothing.
+    let hold = null;      // { id, x, y, timer } while a touch on bare background waits to become a press
+    let touchDown = false;  // the current press came from touch/pen (blocks scrolling while it lasts)
+    const cancelHold = () => { if (hold) { clearTimeout(hold.timer); hold = null; } };
     listen(window, "pointermove", e => {
+      if (e.pointerType !== "mouse" && !down) {       // touch without a press: never a spotlight, maybe a scroll
+        if (hold && e.pointerId === hold.id) {
+          if (Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0) > C.touchSlop) cancelHold();
+          else { hold.x = e.clientX; hold.y = e.clientY; }
+        }
+        return;
+      }
       if (down || isBg(e.target)) { if (mx < -999) wake(); mx = e.clientX; my = e.clientY; }
       else { mx = my = -9999; }                     // over a panel/card the spotlight fades out
     });
     listen(window, "pointerdown", e => {
+      cancelHold();
       if (!isBg(e.target)) return;                  // presses inside the UI never stroke
-      if (e.pointerType !== "mouse") { hx = hy = phx = phy = -9999; }   // new touch: no glide from the last spot
-      mx = e.clientX; my = e.clientY; down = true;
-      wake();
+      if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; down = true; wake(); return; }
+      if (down) return;                             // a second finger during a stroke: ignore it
+      hx = hy = phx = phy = -9999;                  // new touch: no glide from the last spot
+      const id = e.pointerId, x = e.clientX, y = e.clientY;
+      hold = { id, x, y, x0: x, y0: y, timer: setTimeout(() => {
+        if (!hold || hold.id !== id) return;
+        mx = hold.x; my = hold.y; hold = null;
+        down = true; touchDown = true;
+        wake();
+      }, C.touchHold) };
     });
+    // once a touch press has started, its drag is for the dots: keep the page from scrolling (non-passive on purpose)
+    listen(window, "touchmove", e => { if (touchDown && e.cancelable) e.preventDefault(); }, { passive: false });
+    // a long press can open the context menu on Android; not while the finger is stroking
+    listen(window, "contextmenu", e => { if (touchDown || hold) e.preventDefault(); });
     // a press on bare background is for the dots: no text selection, but still blur a focused field like a click would
     listen(window, "mousedown", e => {
       if (e.button !== 0 || !isBg(e.target)) return;
@@ -272,11 +300,15 @@
       const sel = getSelection();
       if (sel && !sel.isCollapsed) sel.removeAllRanges();
     });
-    const release = e => { down = false; if (e && e.pointerType !== "mouse") { mx = my = -9999; } };
+    const release = e => {
+      cancelHold();
+      down = false; touchDown = false;
+      if (e && e.pointerType !== "mouse") { mx = my = -9999; }
+    };
     listen(window, "pointerup", release);
-    listen(window, "pointercancel", release);
-    listen(document, "pointerleave", () => { mx = my = -9999; down = false; });
-    listen(window, "blur", () => { down = false; });
+    listen(window, "pointercancel", release);        // also fires when the browser takes a touch over for scrolling
+    listen(document, "pointerleave", () => { cancelHold(); mx = my = -9999; down = false; touchDown = false; });
+    listen(window, "blur", () => { cancelHold(); down = false; touchDown = false; });
     listen(document, "visibilitychange", () => {
       if (reduce) return;
       if (document.hidden) { cancelAnimationFrame(raf); clearTimeout(idleTimer); idleTimer = 0; }
@@ -297,7 +329,7 @@
 
     function destroy() {
       alive = false;
-      cancelAnimationFrame(raf); clearTimeout(idleTimer);
+      cancelAnimationFrame(raf); clearTimeout(idleTimer); cancelHold();
       on.forEach(([t, type, fn, opts]) => t.removeEventListener(type, fn, opts));
       mq.removeEventListener("change", onTheme);
       if (ro) ro.disconnect();

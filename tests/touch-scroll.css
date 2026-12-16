@@ -1,0 +1,3 @@
+.stack { display: flex; flex-direction: column; gap: 12px; padding: 12px; max-width: 520px; margin: 0 auto; }
+.stack .card { padding: 16px; }
+.stack .short { padding: 40px 16px; }
